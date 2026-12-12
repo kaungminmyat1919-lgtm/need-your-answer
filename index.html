@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vow of Blades &amp; Roses — Prince Anyartar &amp; Princess MTY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Fantasy romance action game canvas"></canvas>
+
+    <!-- Top Bar HUD -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-badge stage-badge">
+        <span class="badge-label">CHAPTER</span>
+        <span id="stage-title" class="badge-value">Stage I — Awakening</span>
+      </div>
+
+      <div class="hud-center-status">
+        <div class="power-meter-wrap">
+          <div class="meter-header">
+            <span>Prince Anyartar's Power</span>
+            <span id="power-tier-label">Mortal Courage</span>
+          </div>
+          <div class="meter-track">
+            <div id="prince-power-fill" class="meter-fill prince-fill" style="width: 18%;"></div>
+          </div>
+        </div>
+        <div class="vs-emblem" aria-hidden="true">&#9876;</div>
+        <div class="power-meter-wrap">
+          <div class="meter-header">
+            <span>Abyssal Behemoth</span>
+            <span id="monster-hp-label">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="monster-hp-fill" class="meter-fill monster-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="sound-icon">&#128266;</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Narrative / Battle Callout Banner -->
+    <div id="story-banner" class="hidden" aria-live="polite">
+      <p id="story-banner-text"></p>
+    </div>
+
+    <!-- Typing Challenge HUD -->
+    <section id="typing-hud" class="hidden" aria-label="Typing Challenge">
+      <div class="timer-ring-wrap">
+        <svg class="timer-svg" viewBox="0 0 100 100">
+          <circle class="timer-bg" cx="50" cy="50" r="44"></circle>
+          <circle id="timer-progress" class="timer-fg" cx="50" cy="50" r="44"></circle>
+        </svg>
+        <div class="timer-readout">
+          <span id="timer-seconds">20</span>
+          <small>SEC</small>
+        </div>
+      </div>
+
+      <div class="word-altar">
+        <div class="altar-prompt">
+          <span class="princess-tag">Princess MTY's Cry of Love</span>
+          <span class="altar-hint">Type the sacred word on your keyboard to empower Prince Anyartar!</span>
+        </div>
+        <div id="word-letters" class="word-letters" aria-live="polite"></div>
+        <div id="typing-feedback" class="typing-feedback">Press the highlighted letter key...</div>
+        <!-- Accessible clickable letter fallback -->
+        <div id="virtual-keys" class="virtual-keys" aria-hidden="false"></div>
+      </div>
+    </section>
+
+    <!-- Title Screen Overlay -->
+    <section id="screen-title" class="overlay-screen active">
+      <div class="ornate-card title-card">
+        <div class="crest-ornament">&#10047; &#9876; &#10047;</div>
+        <p class="eyebrow">A Medieval Fantasy Romance</p>
+        <h1 class="game-title">Vow of Blades &amp; Roses</h1>
+        <p class="subtitle">
+          Play as <strong>Princess MTY</strong>. Speak words of devotion within 20 seconds
+          to empower <strong>Prince Anyartar</strong> against the terrifying Abyssal Behemoth.
+        </p>
+        <div class="stage-preview-pills">
+          <span class="pill">I &bull; Strength</span>
+          <span class="pill">LOVE &bull; Sacred Blade</span>
+          <span class="pill">YOU &bull; Celestial Armor</span>
+        </div>
+        <button id="btn-start" class="primary-btn" type="button">
+          <span>Begin the Tale</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Prologue / Cutscene Dialogue Overlay -->
+    <section id="screen-prologue" class="overlay-screen">
+      <div class="ornate-card dialogue-card">
+        <p id="prologue-speaker" class="speaker-name">Narrator</p>
+        <p id="prologue-text" class="dialogue-text"></p>
+        <div class="dialogue-footer">
+          <span class="key-hint">Press Space / Enter or click Continue</span>
+          <button id="btn-prologue-next" class="primary-btn small-btn" type="button">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage Timeout / Retry Overlay -->
+    <section id="screen-retry" class="overlay-screen">
+      <div class="ornate-card retry-card">
+        <p class="eyebrow warning-text">Time Expired!</p>
+        <h2>The Monster Pushes Forward!</h2>
+        <p id="retry-message" class="subtitle">
+          Prince Anyartar refuses to fall while Princess MTY still stands behind him.
+          Gather your courage and cast the word again within 20 seconds!
+        </p>
+        <button id="btn-retry" class="primary-btn" type="button">Retry This Stage</button>
+      </div>
+    </section>
+
+    <!-- Final Romantic Ending Overlay -->
+    <section id="screen-ending" class="overlay-screen ending-overlay">
+      <div class="ornate-card ending-card">
+        <p class="eyebrow">Happily Ever After</p>
+        <h2 class="ending-title">I LOVE YOU</h2>
+        <p id="ending-caption" class="dialogue-text">
+          With the Abyssal Behemoth vanquished, Prince Anyartar rushes to Princess MTY,
+          gently lifts her into his arms, and carries her safely toward the golden castle at dawn.
+        </p>
+        <div class="ending-stats" id="ending-stats"></div>
+        <button id="btn-replay" class="primary-btn" type="button">Play Again</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
